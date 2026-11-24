@@ -55,6 +55,11 @@ deployments/local/dataServices/valkey/start-valkey.sh
 
 # Demo
 
+
+Start Data Flow
+
+Deploy applications using output from the script
+
 ```shell
 deployments/local/dataServices/dataFlow/print-app-properties.sh
 ```
@@ -99,17 +104,18 @@ app.activity-sink.spring.rabbitmq.password=tanzu
 ```
 
 
+Start MCP
+
+```shell
+java -jar applications/mcp/fraud-analytics/build/libs/fraud-analytics-0.0.1-SNAPSHOT.jar --spring.profiles.active=cf
+```
+
 Start Fraud App
 
 ```shell
 java -jar applications/fraud-app/build/libs/fraud-app-0.0.1-SNAPSHOT.jar --spring.profiles.active=cf
 ```
 
-Start MCP
-
-```shell
-java -jar applications/mcp/fraud-analytics/build/libs/fraud-analytics-0.0.1-SNAPSHOT.jar --spring.profiles.active=cf
-```
 
 Open Application
 
