@@ -58,6 +58,7 @@ deployments/local/dataServices/valkey/start-valkey.sh
 
 Start Data Flow
 
+
 Deploy applications using output from the script
 
 ```shell
@@ -78,30 +79,38 @@ app.vector-sink.spring.rabbitmq.username=vmware
 app.vector-sink.spring.rabbitmq.password=tanzu
 ```
 
+Create activities
+
+```shell
+activities-stream=http --path-pattern=activities --port=8555 | activity-sink
+```
+
+```properties
+app.http.spring.rabbitmq.username=vmware
+app.http.spring.rabbitmq.password=tanzu
+app.activity-sink.spring.rabbitmq.username=vmware
+app.activity-sink.spring.rabbitmq.password=tanzu
+```
+
+**Create Fraud stream**
+```shell
+fraud-stream=:activities-stream.http > alert-ai-agent --spring.ai.ollama.chat.options.model=llama3 --spring.profiles.active=cf  | alert-sink
+```
+
+
 **Create Fraud Stream**
 ```shell
 fraud-stream=http --path-pattern=activities --port=8555 | alert-ai-agent --spring.ai.ollama.chat.options.model=llama3 --spring.profiles.active=cf  | alert-sink
 ```
 
 ```properties
-app.http.spring.rabbitmq.username=vmware
-app.http.spring.rabbitmq.password=tanzu
 app.alert-sink.spring.rabbitmq.username=vmware
 app.alert-sink.spring.rabbitmq.password=tanzu
 app.alert-ai-agent.spring.rabbitmq.username=vmware
 app.alert-ai-agent.spring.rabbitmq.password=tanzu
 ```
 
-**Create Activity stream** 
-```shell
-activities-stream=:fraud-stream.http > activity-sink
-```
 
-Deployment Properties
-```properties
-app.activity-sink.spring.rabbitmq.username=vmware
-app.activity-sink.spring.rabbitmq.password=tanzu
-```
 
 
 Start MCP
