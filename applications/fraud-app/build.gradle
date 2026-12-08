@@ -16,7 +16,7 @@ java {
 
 ext {
 	set('springAiVersion', "2.0.1")
-	springBootForGemFireVersion = '2.0.0'
+	springBootForGemFireVersion = '2.0.1'
 	vmwareGemFireVersion = '10.2.0'
 }
 
@@ -37,7 +37,7 @@ dependencies {
 
 	//GemFire
 	implementation 'org.springframework.ai:spring-ai-starter-vector-store-gemfire'
-	implementation "com.vmware.gemfire:spring-boot-4.0-gemfire-10.2:$springBootForGemFireVersion"
+	implementation "com.vmware.gemfire:spring-boot-4.1-gemfire-10.2:$springBootForGemFireVersion"
 	implementation "com.vmware.gemfire:gemfire-core:$vmwareGemFireVersion"
 	implementation "com.vmware.gemfire:gemfire-cq:$vmwareGemFireVersion"
 	implementation "org.springframework.ai:spring-ai-starter-model-chat-memory-repository-redis"
