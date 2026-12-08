@@ -41,11 +41,17 @@ dependencies {
 	implementation "com.vmware.gemfire:gemfire-core:$vmwareGemFireVersion"
 	implementation "com.vmware.gemfire:gemfire-cq:$vmwareGemFireVersion"
 	implementation "org.springframework.ai:spring-ai-starter-model-chat-memory-repository-redis"
-
+	implementation 'org.springframework.boot:spring-boot-starter-cloudfoundry'
 	implementation 'org.springframework.ai:spring-ai-starter-mcp-client-webflux'
 
 	implementation 'com.github.nyla-solutions:nyla.solutions.core:2.5.3'
 	implementation project(':components:domains')
+
+
+	//Cloud Foundry
+	implementation 'org.springframework.boot:spring-boot-starter-actuator'
+	implementation 'org.springframework.boot:spring-boot-starter-cloudfoundry'
+
 	compileOnly 'org.projectlombok:lombok'
 	annotationProcessor 'org.projectlombok:lombok'
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'

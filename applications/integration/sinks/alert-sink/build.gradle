@@ -49,6 +49,11 @@ dependencies {
     //sub projects
     implementation project(':components:domains')
 
+    //Cloud Foundry
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'org.springframework.boot:spring-boot-starter-cloudfoundry'
+
+
     // Spring AI & GemFire
     //GemFire
     implementation 'org.springframework.ai:spring-ai-starter-vector-store-gemfire'

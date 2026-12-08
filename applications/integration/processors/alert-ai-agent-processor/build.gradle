@@ -45,6 +45,11 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-webflux'
     implementation 'org.springframework.cloud:spring-cloud-function-web'
 
+    //Cloud Foundry
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'org.springframework.boot:spring-boot-starter-cloudfoundry'
+
+
     // OpenAPI / Swagger
     implementation "org.springdoc:springdoc-openapi-starter-webmvc-api:${springdocVersion}"
     implementation "org.springdoc:springdoc-openapi-starter-webmvc-ui:${springdocVersion}"

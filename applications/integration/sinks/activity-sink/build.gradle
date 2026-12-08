@@ -42,6 +42,12 @@ dependencies {
     implementation "org.springdoc:springdoc-openapi-starter-webmvc-api:${springdocVersion}"
     implementation "org.springdoc:springdoc-openapi-starter-webmvc-ui:${springdocVersion}"
 
+
+    //Cloud Foundry
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'org.springframework.boot:spring-boot-starter-cloudfoundry'
+
+
     //sub projects
     implementation project(':components:domains')
 
