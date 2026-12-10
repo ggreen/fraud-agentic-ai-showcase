@@ -50,5 +50,49 @@ curl -X 'POST' \
   -H 'accept: */*' \
   -H 'Content-Type: application/json' \
   -d '{ "id": "02", "icon": "fa-door-open", "time": "07:14 PM", "activity": "Front Door Opened" }'
-  
+  /
 ```
+
+
+```json
+[
+  {
+    "id": "201",
+    "icon": "fa-exclamation-triangle",
+    "time": "02:10:02 PM",
+    "activity": "Payment $0.01 | account: ACC_4410 | terminal_id: TERM_12 | merchant_id: MERCH_8812"
+  }
+,
+  {
+    "id": "202",
+    "icon": "fa-exclamation-triangle",
+    "time": "02:10:09 PM",
+    "activity": "Payment $0.50 | account: ACC_4410 | terminal_id: TERM_13 | merchant_id: MERCH_8812"
+  }
+,
+  {
+    "id": "203",
+    "icon": "fa-exclamation-triangle",
+    "time": "02:10:15 PM",
+    "activity": "Payment $1.00 | account: ACC_4410 | terminal_id: TERM_14 | merchant_id: MERCH_8812"
+  },
+  {
+    "id": "204",
+    "icon": "fa-exclamation-triangle",
+    "time": "02:10:17 PM",
+    "activity": "Payment $1.00 | account: ACC_4410 | terminal_id: TERM_6 | merchant_id: MERCH_8812"
+  }
+
+,
+  {
+    "id": "205",
+    "icon": "fa-exclamation-triangle",
+    "time": "02:10:17 PM",
+    "activity": "Payment $1.00 | account: ACC_4410 | terminal_id: TERM_9 | merchant_id: MERCH_5555"
+  }
+]
+
+
+
+```
+

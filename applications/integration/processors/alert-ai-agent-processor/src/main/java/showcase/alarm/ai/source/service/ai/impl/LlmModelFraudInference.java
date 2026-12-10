@@ -1,15 +1,24 @@
-package showcase.alarm.ai.source;
+package showcase.alarm.ai.source.service.ai.impl;
 
+import io.cloudNativeData.fraud.domains.Activity;
+import io.cloudNativeData.fraud.domains.Alert;
 import io.cloudNativeData.fraud.domains.AlertList;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
+import org.springframework.stereotype.Service;
 import showcase.alarm.ai.source.service.ai.AlertsModelInference;
 
-@Configuration
+import java.util.List;
+
+
 @Slf4j
-public class AiFraudConfig {
+@Service
+@RequiredArgsConstructor
+@Profile("llmModel")
+public class LlmModelFraudInference implements AlertsModelInference {
+
     private static final String prompt = """
             
             Given the following payment activities, identify potential fraud alerts,
@@ -31,25 +40,23 @@ public class AiFraudConfig {
             Activities with merchant_id: MERCH_5555 and amount less than 10 is LOW alert, if amount greater than 100 that create high alert
             Activities for the same account from one more than 1 terminal_id greater than a 1-minute time difference is not an alert
             """;
-    @Bean
-    AlertsModelInference alertsModelInference(ChatClient chatClient){
 
-        return listOfActivities -> {
+    private final ChatClient chatClient;
 
-            synchronized (this) {
+    @Override
+    public synchronized List<Alert> determineAlert(List<Activity> listOfActivities) {
 
-                log.info("Calling model with prompt: {} and listOfActivities: {} \n\n WAITING FOR RESPONSE ....",
-                        prompt,listOfActivities);
 
-                var alertList = chatClient.prompt()
-                        .user(u -> u.text(prompt)
-                                .param("listOfActivities", listOfActivities))
-                        .call()
-                        .entity(AlertList.class);
-                log.info("Model results of alerts: {}", alertList);
+        log.info("Calling model with prompt: {} and listOfActivities: {} \n\n WAITING FOR RESPONSE ....",
+                prompt,listOfActivities);
 
-                return alertList != null ? alertList.alerts() : null;
-            }
-        };
+        var alertList = chatClient.prompt()
+                .user(u -> u.text(prompt)
+                        .param("listOfActivities", listOfActivities))
+                .call()
+                .entity(AlertList.class);
+        log.info("Model results of alerts: {}", alertList);
+
+        return alertList != null ? alertList.alerts() : null;
     }
 }
