@@ -10,6 +10,11 @@ import java.util.Map;
 @Builder
 public record DecisionRuleProperties(String prompt,
                                      String isFraudQuestion,
+                                     String whenYes,
+                                     String whenNo,
+                                     String levelScoreQuestion,
+                                     String[] levelOptions,
+                                     String ruleChoiceQuestion,
                                      Map<String,String> alertSeverityRulesMap) {
 
 }

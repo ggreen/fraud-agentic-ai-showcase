@@ -30,7 +30,10 @@ public class AlertAiProcessor implements Function<Activity,List<Message<Alert>>>
     public List<Message<Alert>> apply(Activity activity) {
 
         log.info("INPUT: {}", activity);
+        var start = System.currentTimeMillis();
         var alerts = detectorService.detectAlerts(activity);
+        var end = System.currentTimeMillis();
+        log.info("Alerts: {} detection time in {} ms", alerts, end - start);
 
         if(alerts != null && !alerts.isEmpty())
             return alerts.stream().map( alert -> MessageBuilder.withPayload(alert)

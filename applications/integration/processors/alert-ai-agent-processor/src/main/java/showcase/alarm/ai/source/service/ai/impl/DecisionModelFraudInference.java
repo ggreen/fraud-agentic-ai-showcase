@@ -18,7 +18,6 @@ import showcase.alarm.ai.source.service.ai.AlertsModelInference;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
 
 @Service
 @Slf4j
@@ -26,21 +25,7 @@ import java.util.Map;
 public class DecisionModelFraudInference implements AlertsModelInference {
     private final DecisionModel decisionModel;
     private final DecisionRuleProperties decisionRuleProperties;
-   /* private final static String fraudPrompt = """
-            Evaluate the following JSON list of Activity records.
-            Each record contains top-level fields: 'id', 'account', 'icon', 'time' (HH:mm:ss a), and 'activity' 
-            (text containing dollar amount, terminal_id, and merchant_id).
-            Activities:"
-            """;*/
-    private final String[] levelOptions = new String[]{"low", "medium", "high", "critical"};
-    /*private final  Map<String,String> alertSeverityRulesMap =
-             Map.of("multi_terminal_1m", "Same account used on more than 1 terminal_id within 1 minute (critical)",
-                            "multi_terminal_5m", "Same account used on more than 1 terminal_id between 1 and 5 minutes (high)",
-                            "micro_transactions", "Series of very small transactions such as $0.01 or $1.00 in rapid succession (high)",
-                            "merch_5555_high", "Merchant transaction with amount greater than $100 (high)",
-                            "merch_5555_low", "Merchant transaction with amount less than $10 (low)",
-                            "none", "No fraud rule violated");
-*/
+//    private final String[] levelOptions = new String[]{"low", "medium", "high", "critical"};
     private final TextFormatter formatter = Text.format();
 
     public DecisionModelFraudInference(@Qualifier("ollamaDecisionModel") DecisionModel decisionModel,
@@ -62,20 +47,21 @@ public class DecisionModelFraudInference implements AlertsModelInference {
                     .text(decisionRuleProperties.prompt() + formatActivities(listOfActivities))
                     .question("is_fraud", YesNoQuestion.builder()
                             .text(decisionRuleProperties.isFraudQuestion())
-                            .whenYes("Fraud: at least one fraud rule is violated.")
-                            .whenNo("Not fraud: no fraud rule is violated.")
+                            .whenYes(decisionRuleProperties.whenYes())
+                            .whenNo(decisionRuleProperties.whenNo())
                             .build())
                     .question("level", ScoreQuestion.of(
-                            "What is the alert severity level based on the rules?",
-                            levelOptions))
+                            decisionRuleProperties.levelScoreQuestion(),
+                            decisionRuleProperties.levelOptions()))
                     .question("rule_triggered", ChoiceQuestion.builder()
-                            .text("Which fraud rule explains this alert?")
+                            .text(decisionRuleProperties.ruleChoiceQuestion())
                             .options(decisionRuleProperties.alertSeverityRulesMap())
                             .build())
                     .build();
 
+            var start = System.currentTimeMillis();
         var response = decisionModel.call(prompt);
-        log.info("Decision response is {}", response);
+        var end = System.currentTimeMillis();
 
         // Apply probability thresholds before acting on the decision
         if (!response.getYesNo("is_fraud").isYes(0.75)) {
@@ -85,19 +71,21 @@ public class DecisionModelFraudInference implements AlertsModelInference {
         var score = response.getScore("level");
         var nearLevel = score.getNearestLevel();
 
-        var level = this.levelOptions[nearLevel];
+        var level = this.decisionRuleProperties.levelOptions()[nearLevel];
         var ruleChoice = response.getChoice("rule_triggered");
         var reason = decisionRuleProperties.alertSeverityRulesMap().get(ruleChoice.getValue());
-        Double confidence = response.getChoice("rule_triggered").getProbability();
-
         var time = formatter.formatDate(LocalDateTime.now(), "HH:mm");
 
-        String account = listOfActivities.stream().findFirst().get().account();
-        return List.of(Alert.builder()
+        var account = listOfActivities.stream().findFirst().get().account();
+        var alert =  List.of(Alert.builder()
                         .level(level)
                         .time(time)
                         .account(account)
                         .event(reason).build()
                 );
+
+        log.info("Decision alert is {} in call time: {} ms", alert,end - start);
+
+        return alert;
     }
 }
