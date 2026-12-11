@@ -13,6 +13,7 @@ import org.springframework.ai.decision.question.YesNoQuestion;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
+import showcase.alarm.ai.source.properties.DecisionRuleProperties;
 import showcase.alarm.ai.source.service.ai.AlertsModelInference;
 
 import java.time.LocalDateTime;
@@ -24,28 +25,28 @@ import java.util.Map;
 @Profile("decisionModel")
 public class DecisionModelFraudInference implements AlertsModelInference {
     private final DecisionModel decisionModel;
-    private final static String fraudPrompt = """
+    private final DecisionRuleProperties decisionRuleProperties;
+   /* private final static String fraudPrompt = """
             Evaluate the following JSON list of Activity records.
             Each record contains top-level fields: 'id', 'account', 'icon', 'time' (HH:mm:ss a), and 'activity' 
             (text containing dollar amount, terminal_id, and merchant_id).
             Activities:"
-            """;
+            """;*/
     private final String[] levelOptions = new String[]{"low", "medium", "high", "critical"};
-    private final  Map<String,String> alertSeverityRulesMap =
+    /*private final  Map<String,String> alertSeverityRulesMap =
              Map.of("multi_terminal_1m", "Same account used on more than 1 terminal_id within 1 minute (critical)",
                             "multi_terminal_5m", "Same account used on more than 1 terminal_id between 1 and 5 minutes (high)",
                             "micro_transactions", "Series of very small transactions such as $0.01 or $1.00 in rapid succession (high)",
                             "merch_5555_high", "Merchant transaction with amount greater than $100 (high)",
                             "merch_5555_low", "Merchant transaction with amount less than $10 (low)",
                             "none", "No fraud rule violated");
-    private final static String isFraudPrompt = """
-                                    Is any fraud rule violated? Answer yes if the same account used 2 or more different terminal_ids within 5 minutes, \
-                                    OR made 3 or more payments of $1.00 or less within 2 minutes, \
-                                    OR made a MERCH_5555 payment under $10 or over $100.""";
+*/
     private final TextFormatter formatter = Text.format();
 
-    public DecisionModelFraudInference(@Qualifier("ollamaDecisionModel") DecisionModel decisionModel) {
+    public DecisionModelFraudInference(@Qualifier("ollamaDecisionModel") DecisionModel decisionModel,
+                                       DecisionRuleProperties decisionRuleProperties) {
         this.decisionModel = decisionModel;
+        this.decisionRuleProperties = decisionRuleProperties;
     }
 
     private static String formatActivities(List<Activity> activities) {
@@ -58,9 +59,9 @@ public class DecisionModelFraudInference implements AlertsModelInference {
     public List<Alert> determineAlert(List<Activity> listOfActivities) {
 
             var prompt = DecisionPrompt.builder()
-                    .text(fraudPrompt + formatActivities(listOfActivities))
+                    .text(decisionRuleProperties.prompt() + formatActivities(listOfActivities))
                     .question("is_fraud", YesNoQuestion.builder()
-                            .text(isFraudPrompt)
+                            .text(decisionRuleProperties.isFraudQuestion())
                             .whenYes("Fraud: at least one fraud rule is violated.")
                             .whenNo("Not fraud: no fraud rule is violated.")
                             .build())
@@ -69,7 +70,7 @@ public class DecisionModelFraudInference implements AlertsModelInference {
                             levelOptions))
                     .question("rule_triggered", ChoiceQuestion.builder()
                             .text("Which fraud rule explains this alert?")
-                            .options(alertSeverityRulesMap)
+                            .options(decisionRuleProperties.alertSeverityRulesMap())
                             .build())
                     .build();
 
@@ -86,7 +87,7 @@ public class DecisionModelFraudInference implements AlertsModelInference {
 
         var level = this.levelOptions[nearLevel];
         var ruleChoice = response.getChoice("rule_triggered");
-        var reason = alertSeverityRulesMap.get(ruleChoice.getValue());
+        var reason = decisionRuleProperties.alertSeverityRulesMap().get(ruleChoice.getValue());
         Double confidence = response.getChoice("rule_triggered").getProbability();
 
         var time = formatter.formatDate(LocalDateTime.now(), "HH:mm");
