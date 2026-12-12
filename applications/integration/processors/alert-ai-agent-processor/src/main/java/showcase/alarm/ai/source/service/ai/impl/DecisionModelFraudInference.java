@@ -25,7 +25,7 @@ import java.util.List;
 public class DecisionModelFraudInference implements AlertsModelInference {
     private final DecisionModel decisionModel;
     private final DecisionRuleProperties decisionRuleProperties;
-//    private final String[] levelOptions = new String[]{"low", "medium", "high", "critical"};
+    //    private final String[] levelOptions = new String[]{"low", "medium", "high", "critical"};
     private final TextFormatter formatter = Text.format();
 
     public DecisionModelFraudInference(@Qualifier("ollamaDecisionModel") DecisionModel decisionModel,
@@ -43,23 +43,27 @@ public class DecisionModelFraudInference implements AlertsModelInference {
     @Override
     public List<Alert> determineAlert(List<Activity> listOfActivities) {
 
-            var prompt = DecisionPrompt.builder()
-                    .text(decisionRuleProperties.prompt() + formatActivities(listOfActivities))
-                    .question("is_fraud", YesNoQuestion.builder()
-                            .text(decisionRuleProperties.isFraudQuestion())
-                            .whenYes(decisionRuleProperties.whenYes())
-                            .whenNo(decisionRuleProperties.whenNo())
-                            .build())
-                    .question("level", ScoreQuestion.of(
-                            decisionRuleProperties.levelScoreQuestion(),
-                            decisionRuleProperties.levelOptions()))
-                    .question("rule_triggered", ChoiceQuestion.builder()
-                            .text(decisionRuleProperties.ruleChoiceQuestion())
-                            .options(decisionRuleProperties.alertSeverityRulesMap())
-                            .build())
-                    .build();
+        log.info("INPUT activities: {}", listOfActivities);
 
-            var start = System.currentTimeMillis();
+        var prompt = DecisionPrompt.builder()
+                .text(decisionRuleProperties.prompt() + formatActivities(listOfActivities))
+                .question("is_fraud", YesNoQuestion.builder()
+                        .text(decisionRuleProperties.isFraudQuestion())
+                        .whenYes(decisionRuleProperties.whenYes())
+                        .whenNo(decisionRuleProperties.whenNo())
+                        .build())
+                .question("level", ScoreQuestion.of(
+                        decisionRuleProperties.levelScoreQuestion(),
+                        decisionRuleProperties.levelOptions()))
+                .question("rule_triggered", ChoiceQuestion.builder()
+                        .text(decisionRuleProperties.ruleChoiceQuestion())
+                        .options(decisionRuleProperties.alertSeverityRulesMap())
+                        .build())
+                .build();
+
+        log.info("Calling decision model PROMPT: {}", prompt);
+
+        var start = System.currentTimeMillis();
         var response = decisionModel.call(prompt);
         var end = System.currentTimeMillis();
 
@@ -77,14 +81,14 @@ public class DecisionModelFraudInference implements AlertsModelInference {
         var time = formatter.formatDate(LocalDateTime.now(), "HH:mm");
 
         var account = listOfActivities.stream().findFirst().get().account();
-        var alert =  List.of(Alert.builder()
-                        .level(level)
-                        .time(time)
-                        .account(account)
-                        .event(reason).build()
-                );
+        var alert = List.of(Alert.builder()
+                .level(level)
+                .time(time)
+                .account(account)
+                .event(reason).build()
+        );
 
-        log.info("Decision alert is {} in call time: {} ms", alert,end - start);
+        log.info("Decision alert is {} in call time: {} ms", alert, end - start);
 
         return alert;
     }

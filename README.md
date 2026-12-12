@@ -65,24 +65,10 @@ Deploy applications using output from the script
 deployments/local/dataServices/dataFlow/print-app-properties.sh
 ```
 
-Create Vector Pipeline
-
-```shell
-vector-stream=http --port=7888| vector-sink  --spring.profiles.active=cf
-```
-
-
-```properties
-app.http.spring.rabbitmq.username=vmware
-app.http.spring.rabbitmq.password=tanzu
-app.vector-sink.spring.rabbitmq.username=vmware
-app.vector-sink.spring.rabbitmq.password=tanzu
-```
-
 Create activities
 
 ```shell
-activities-stream=http --path-pattern=activities --port=8555 | activity-sink
+activities-stream=http --path-pattern=activities --port=8555 | activity-sink --spring.profiles.active=greenplum 
 ```
 
 ```properties
@@ -94,14 +80,28 @@ app.activity-sink.spring.rabbitmq.password=tanzu
 
 **Create Fraud stream**
 ```shell
-fraud-stream=:activities-stream.http > alert-ai-agent --spring.ai.ollama.chat.options.model=llama3 --spring.profiles.active=cf  | alert-sink
+fraud-post-settlement-stream=:activities-stream.http > alert-ai-agent --spring.ai.model.chat=openai --spring.profiles.active="cf,llmModel"  | alert-sink
 ```
 
 
-**Create Fraud Stream**
+
+
+```properties
+app.alert-sink.spring.rabbitmq.username=vmware
+app.alert-sink.spring.rabbitmq.password=tanzu
+app.alert-ai-agent.spring.rabbitmq.username=vmware
+app.alert-ai-agent.spring.rabbitmq.password=tanzu
+```
+
+
+
+**Create Fraud stream SystemOne Model**
 ```shell
-fraud-stream=http --path-pattern=activities --port=8555 | alert-ai-agent --spring.ai.ollama.chat.options.model=llama3 --spring.profiles.active=cf  | alert-sink
+fraud-post-settlement-systemone-stream=:activities-stream.http > alert-ai-agent --spring.ai.model.chat=ollama --spring.profiles.active="ollama,decisionModel" --alerts.inference.batch=4 | alert-sink
 ```
+
+
+
 
 ```properties
 app.alert-sink.spring.rabbitmq.username=vmware
@@ -116,21 +116,37 @@ app.alert-ai-agent.spring.rabbitmq.password=tanzu
 Start MCP
 
 ```shell
-java -jar applications/mcp/fraud-analytics/build/libs/fraud-analytics-0.0.1-SNAPSHOT.jar --spring.profiles.active=cf
+java -jar applications/mcp/fraud-analytics/build/libs/fraud-analytics-0.0.1-SNAPSHOT.jar --spring.profiles.active="cf,greenplum"
 ```
 
 Start Fraud App
 
 ```shell
-java -jar applications/fraud-app/build/libs/fraud-app-0.0.1-SNAPSHOT.jar --spring.profiles.active=cf
+java -jar applications/fraud-app/build/libs/fraud-app-0.0.1-SNAPSHOT.jar --spring.profiles.active=cf --spring.data.gemfire.pool.locators="localhost[10334]" --spring.ai.vectorstore.gemfire.host=localhost --spring.ai.vectorstore.gemfire.port=7080  --spring.ai.vectorstore.gemfire.initialize-schema=true
 ```
 
 
 Open Application
 
 ```shell
-open http://localhost:5010
+open http://demo.cloudnativedata.io:5010
 ```
+
+
+Create Vector Pipeline
+
+```shell
+vector-stream=http --port=7888| vector-sink  --spring.profiles.active=cf
+```
+
+
+```properties
+app.http.spring.rabbitmq.username=vmware
+app.http.spring.rabbitmq.password=tanzu
+app.vector-sink.spring.rabbitmq.username=vmware
+app.vector-sink.spring.rabbitmq.password=tanzu
+```
+
 
 ## Demo Testing
 
@@ -163,6 +179,10 @@ Post Fraud Activities
 ./deployments/local/scripts/post-activites.sh
 ```
 
+
+```shell
+deployments/local/scripts/post-systemone-fraud-activites.sh
+```
 ```text
 Provide list of current activities
 ```
@@ -196,4 +216,10 @@ Provide a summary of our recent conversations
 
 ```shell
 ./deployments/local/scripts/clean-all.sh
+```
+
+
+**Create Fraud Stream**
+```shell
+fraud-post-settlement-llm-stream=http --path-pattern=activities --port=8555 | alert-ai-agent --spring.ai.ollama.chat.options.model=llama3 --spring.profiles.active="cf,llmModel"  | alert-sink
 ```

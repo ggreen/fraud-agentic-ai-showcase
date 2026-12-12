@@ -4,6 +4,7 @@ import io.cloudNativeData.fraud.ai.tools.tools.AlertTools;
 import io.cloudNativeData.fraud.repositories.AlertRepository;
 import io.cloudNativeData.fraud.services.AiAnswerService;
 import io.cloudNativeData.fraud.services.SimilaritiesService;
+import nyla.solutions.core.util.Text;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.client.advisor.ToolCallingAdvisor;
@@ -58,28 +59,39 @@ public class AiClientConfig {
     private String user;
 
     @Bean
-    RedisChatMemoryRepository chatMemoryRepository()
-    {
-        var clientConfig = DefaultJedisClientConfig.builder()
-                .password(password)
-                .clientName(applicationName)
-                .build();
+    RedisChatMemoryRepository chatMemoryRepository() {
+        if (Text.isNull(user) && Text.isNull(password)) {
 
-        var jedisClient = RedisClient.builder().hostAndPort(host, port)
-                .clientConfig(clientConfig)
-                .build();
+            return RedisChatMemoryRepository.builder()
+                    .jedisClient(RedisClient.builder().hostAndPort(host, port)
+                            .build())
+                    .indexName(indexName)
+                    .keyPrefix(keyPrefix)
+                    .timeToLive(Duration.ofHours(24))
+                    .build();
 
-        return RedisChatMemoryRepository.builder()
-                .jedisClient(jedisClient)
-                .indexName(indexName)
-                .keyPrefix(keyPrefix)
-                .timeToLive(Duration.ofHours(24))
-                .build();
+        } else {
+
+            return RedisChatMemoryRepository.builder()
+                    .jedisClient(RedisClient.builder().hostAndPort(host, port)
+                            .clientConfig(DefaultJedisClientConfig.builder()
+                                    .password(password)
+                                    .user(user)
+                                    .clientName(applicationName)
+                                    .build())
+                            .build())
+                    .indexName(indexName)
+                    .keyPrefix(keyPrefix)
+                    .timeToLive(Duration.ofHours(24))
+                    .build();
+        }
+
+
     }
 
 
     @Bean
-    ChatMemory chatMemory(RedisChatMemoryRepository chatMemoryRepository){
+    ChatMemory chatMemory(RedisChatMemoryRepository chatMemoryRepository) {
         return MessageWindowChatMemory.builder()
                 .chatMemoryRepository(chatMemoryRepository)
                 .maxMessages(10)
@@ -90,8 +102,7 @@ public class AiClientConfig {
     @Bean
     ChatClient chatClient(ChatClient.Builder chatClientBuilder,
                           ToolCallingManager toolCallingManager,
-                          ChatMemory chatMemory)
-    {
+                          ChatMemory chatMemory) {
         var toolCallingAdvisor = ToolCallingAdvisor.builder()
                 .toolCallingManager(toolCallingManager)
                 .build();
@@ -104,7 +115,7 @@ public class AiClientConfig {
     }
 
     @Bean
-    QuestionAnswerAdvisor advisor(VectorStore vectorStore){
+    QuestionAnswerAdvisor advisor(VectorStore vectorStore) {
 
         SearchRequest searchRequest = SearchRequest
                 .builder()
@@ -117,19 +128,14 @@ public class AiClientConfig {
     }
 
     @Bean
-    SimilaritiesService similaritiesService(VectorStore vectorStore)
-    {
+    SimilaritiesService similaritiesService(VectorStore vectorStore) {
         return vectorStore::similaritySearch;
 
     }
 
 
-
-
-
     @Bean
-    AiAnswerService answerService(ChatClient chatClient, List<Advisor> advisors, AlertRepository alertRepository)
-    {
+    AiAnswerService answerService(ChatClient chatClient, List<Advisor> advisors, AlertRepository alertRepository) {
         return prompt -> {
 
             return chatClient
@@ -139,6 +145,6 @@ public class AiClientConfig {
                     .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, conversationId)) //Chat Memory
                     .advisors(advisors) //use GemFire vectorDB
                     .call().content();
-            };
+        };
     }
 }
