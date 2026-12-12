@@ -5,6 +5,8 @@ import io.cloudNativeData.fraud.domains.Alert;
 import nyla.solutions.core.patterns.creational.generator.JavaBeanGeneratorCreator;
 import nyla.solutions.core.util.Text;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.springframework.ai.decision.DecisionModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -16,6 +18,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
 @ActiveProfiles({"decisionModel", "ollama"})
+@EnabledIfSystemProperty(named = "INT_TEST", matches = "true")
+@EnabledIfEnvironmentVariable(named = "INT_TEST", matches = "true")
 class DecisionModelFraudInferenceTest {
 
     @Autowired

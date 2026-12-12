@@ -70,6 +70,7 @@ dependencyManagement {
 
 tasks.named('test') {
 	useJUnitPlatform()
+	systemProperty 'INT_TEST', System.getProperty('INT_TEST')
 }
 
 repositories {
