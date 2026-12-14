@@ -223,3 +223,21 @@ Provide a summary of our recent conversations
 ```shell
 fraud-post-settlement-llm-stream=http --path-pattern=activities --port=8555 | alert-ai-agent --spring.ai.ollama.chat.options.model=llama3 --spring.profiles.active="cf,llmModel"  | alert-sink
 ```
+
+------
+# Building
+
+
+```shell
+./gradlew :applications:integration:processors:alert-ai-agent-processor:clean \
+          :applications:integration:processors:alert-ai-agent-processor:centralBundle
+```
+
+
+```shell
+./gradlew :applications:integration:sinks:activity-sink:clean :applications:integration:sinks:activity-sink:centralBundle
+
+./gradlew :applications:integration:sinks:alert-sink:clean :applications:integration:sinks:alert-sink:centralBundle
+
+./gradlew :applications:integration:sinks:vector-sink:clean :applications:integration:sinks:vector-sink:centralBundle
+```

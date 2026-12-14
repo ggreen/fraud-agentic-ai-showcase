@@ -2,8 +2,8 @@ plugins {
     id 'java'
 }
 
-group = 'io.cloudNativeData'
-version = '0.0.1-SNAPSHOT'
+group = 'io.cloudnativedata'
+version = '0.0.1'
 
 java {
     toolchain {

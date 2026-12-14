@@ -1,13 +1,18 @@
 plugins {
     id 'java'
+    id 'maven-publish'
+    id 'signing'
     id 'org.springframework.boot' version '4.2.0'
     id 'io.spring.dependency-management' version '1.1.7'
 }
 
-group = 'com.github.ggreen'
-version = '0.0.1-SNAPSHOT'
+group = 'io.cloudnativedata'
+
+version = '0.0.1'
 
 java {
+    withJavadocJar()
+    withSourcesJar()
     toolchain {
         languageVersion = JavaLanguageVersion.of(21)
     }
@@ -21,6 +26,7 @@ configurations {
 
 repositories {
     mavenCentral()
+    mavenLocal()
 }
 
 ext {
@@ -90,4 +96,115 @@ dependencyManagement {
 
 tasks.named('test') {
     useJUnitPlatform()
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            pom {
+                name = "alert-ai-agent-processor"
+                groupId = group
+                artifactId = "alert-ai-agent-processor"
+                description = 'alert-ai-agent-processor'
+                from components.java
+                versionMapping {
+                    usage('java-api') {
+                        fromResolutionOf('runtimeClasspath')
+                    }
+                    usage('java-runtime') {
+                        fromResolutionResult()
+                    }
+                }
+                url = 'https://github.com/ggreen/fraud-agentic-ai-showcase.git'
+                licenses {
+                    license {
+                        name = 'The Apache License, Version 2.0'
+                        url = 'http://www.apache.org/licenses/LICENSE-2.0.txt'
+                    }
+                }
+                developers {
+                    developer {
+                        id = 'ggreen'
+                        name = 'Gregory Green'
+                        email = 'ggreen@cloudnativedata.io'
+                    }
+                }
+                scm {
+                    connection = 'scm:git:https://github.com/ggreen/fraud-agentic-ai-showcase.git'
+                    developerConnection = 'scm:git:https://github.com/ggreen/fraud-agentic-ai-showcase.git'
+                    url = 'https://github.com/ggreen/fraud-agentic-ai-showcase.git'
+                }
+            }
+        }
+    }
+}
+
+// Publish the plain library jar as the main artifact (no "-plain" classifier); the runnable jar gets "-boot"
+tasks.named('jar') { archiveClassifier = '' }
+tasks.named('bootJar') { archiveClassifier = 'boot' }
+
+publishing {
+    repositories {
+        // Local staging repo (Maven layout) used to build the Central Portal upload bundle
+        maven {
+            name = 'bundle'
+            url = layout.buildDirectory.dir('central-bundle/repo')
+        }
+    }
+}
+
+// Zip of the staged repo for manual upload at https://central.sonatype.com (Publish > Publish Component)
+tasks.register('centralBundle', Zip) {
+    group = 'publishing'
+    description = 'Creates build/central-bundle/<name>-<version>-bundle.zip for manual upload to Maven Central'
+    dependsOn 'publishMavenJavaPublicationToBundleRepository'
+    from layout.buildDirectory.dir('central-bundle/repo')
+    destinationDirectory = layout.buildDirectory.dir('central-bundle')
+    archiveFileName = "${project.name}-${project.version}-bundle.zip"
+}
+
+signing {
+    sign publishing.publications.mavenJava
+}
+
+javadoc {
+    if(JavaVersion.current().isJava9Compatible()) {
+        options.addBooleanOption('html5', true)
+    }
+}
+
+
+plugins.withId('signing') {
+    // Map ORG_GRADLE_PROJECT_* environment variables to standard Gradle signing properties
+    if (findProperty('signingKeyId')) ext.'signing.keyId' = findProperty('signingKeyId')
+    if (findProperty('signingPassword')) ext.'signing.password' = findProperty('signingPassword')
+    if (findProperty('signingSecretKeyRingFile')) ext.'signing.secretKeyRingFile' = findProperty('signingSecretKeyRingFile')
+    signing {
+        // Support in-memory ASCII-armored key via ORG_GRADLE_PROJECT_signingKey if provided
+        def signingKey = findProperty('signingKey')
+        def signingPassword = findProperty('signingPassword') ?: findProperty('signing.password')
+        if (signingKey && signingPassword) {
+            useInMemoryPgpKeys(signingKey.toString(), signingPassword.toString())
+        }
+
+        // Only require signing when publishing to a remote repo AND credentials are configured.
+        // Uses requested task names instead of taskGraph (which throws when queried early).
+        required {
+            def publishingRemotely = gradle.startParameter.taskNames.any {
+                it.endsWith('publish') || it.endsWith('centralBundle') || it.contains('ToSonatype') || it.contains('Repository')
+            }
+            publishingRemotely &&
+                    (project.hasProperty('signing.keyId') || project.hasProperty('signingKey'))
+        }
+
+        // For local builds (e.g. publishToMavenLocal), replace the sign task's onlyIf (setOnlyIf overrides
+        // the plugin's own predicate) so a stale/missing key ring in ~/.gradle/gradle.properties
+        // cannot break evaluation.
+        def remote = gradle.startParameter.taskNames.any {
+            it.endsWith('publish') || it.endsWith('centralBundle') || it.contains('ToSonatype') || it.contains('Repository')
+        }
+        if (!remote) {
+            tasks.withType(Sign).configureEach { setOnlyIf { false } }
+        }
+    }
 }
