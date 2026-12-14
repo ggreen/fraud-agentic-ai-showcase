@@ -62,7 +62,10 @@ Start Data Flow
 Deploy applications using output from the script
 
 ```shell
-deployments/local/dataServices/dataFlow/print-app-properties.sh
+processor.alert-ai-agent=maven://io.cloudnativedata:alert-ai-agent-processor:0.0.3
+sink.vector-sink==maven://io.cloudnativedata:vector-sink:0.0.3
+sink.alert-sink=maven://io.cloudnativedata:alert-sink:0.0.3
+sink.activity-sink=maven://io.cloudnativedata:activity-sink:0.0.3
 ```
 
 Create activities
@@ -207,12 +210,12 @@ fraud-post-settlement-llm-stream=http --path-pattern=activities --port=8555 | al
 
 
 ```shell
-./gradlew :applications:integration:processors:alert-ai-agent-processor:clean \
+./gradlew :applications:integration:processors:alert-ai-agent-processor:clean :applications:integration:processors:alert-ai-agent-processor:build \
           :applications:integration:processors:alert-ai-agent-processor:centralBundle
           
-./gradlew :applications:integration:sinks:activity-sink:clean :applications:integration:sinks:activity-sink:centralBundle
+./gradlew :applications:integration:sinks:activity-sink:clean :applications:integration:sinks:activity-sink:build :applications:integration:sinks:activity-sink:centralBundle
 
-./gradlew :applications:integration:sinks:alert-sink:clean :applications:integration:sinks:alert-sink:centralBundle
+./gradlew :applications:integration:sinks:alert-sink:clean :applications:integration:sinks:alert-sink:build :applications:integration:sinks:alert-sink:centralBundle
 
-./gradlew :applications:integration:sinks:vector-sink:clean :applications:integration:sinks:vector-sink:centralBundle
+./gradlew :applications:integration:sinks:vector-sink:clean :applications:integration:sinks:vector-sink:build :applications:integration:sinks:vector-sink:centralBundle
 ```
