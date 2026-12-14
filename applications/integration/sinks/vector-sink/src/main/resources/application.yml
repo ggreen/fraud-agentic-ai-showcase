@@ -4,6 +4,9 @@ springdoc:
 spring:
   application:
     name: gemfire-vector-sink
+  config:
+    import: "optional:configserver:http://localhost:8888"
+  #
   ai:
     vectorstore:
       gemfire:

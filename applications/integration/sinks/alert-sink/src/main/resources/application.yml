@@ -3,6 +3,8 @@ server:
 spring:
   application:
     name: alert-sink
+  config:
+    import: "optional:configserver:http://localhost:8888"
   rabbitmq:
     username: ${TANZU_RABBITMQ_USER}
     password: ${TANZU_RABBITMQ_PASSWORD}

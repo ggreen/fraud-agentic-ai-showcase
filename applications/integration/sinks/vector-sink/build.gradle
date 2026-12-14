@@ -48,6 +48,9 @@ dependencies {
     implementation 'org.springframework.cloud:spring-cloud-function-web'
 
 
+    //Config
+    implementation 'org.springframework.cloud:spring-cloud-starter-config'
+
     //Cloud Foundry
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
     implementation 'org.springframework.boot:spring-boot-starter-cloudfoundry'

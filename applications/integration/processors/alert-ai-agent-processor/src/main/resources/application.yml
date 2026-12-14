@@ -3,9 +3,10 @@ server:
 spring:
   application:
     name: alert-ai-processor
-  rabbitmq:
-    username: ${TANZU_RABBITMQ_USER}
-    password: ${TANZU_RABBITMQ_PASSWORD}
+#
+  config:
+#    import: "optional:configserver:http://localhost:8888"/
+    import: "configserver:http://localhost:8888/"
   http:
     client:
       read-timeout: 60s
