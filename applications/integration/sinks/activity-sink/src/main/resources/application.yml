@@ -5,9 +5,9 @@ spring:
     name: activity-sink
   config:
     import: "optional:configserver:http://localhost:8888"
-  liquibase:
-    default-schema: fraud
-    liquibase-schema: fraud
+#  liquibase:
+#    default-schema: fraud
+#    liquibase-schema: fraud
   http:
     client:
       read-timeout: 60s

@@ -11,23 +11,23 @@ import javax.sql.DataSource;
 import java.sql.SQLException;
 
 @Slf4j
-@Component
+//@Component
 public class JdbcConfig implements BeanPostProcessor {
-    @Value("${db.schema:fraud}")
-    private String schemaName;
-
-    @SneakyThrows
-    @Override
-    public Object postProcessAfterInitialization(Object bean, String beanName) throws BeansException {
-        if (bean instanceof DataSource dataSource) {
-            try (var conn = dataSource.getConnection();
-                 var statement = conn.createStatement()) {
-                log.info("Going to create DB schema '{}' if not exists.", schemaName);
-                statement.execute("create schema if not exists " + schemaName);
-            } catch (SQLException e) {
-                throw new RuntimeException("Failed to create schema '" + schemaName + "'", e);
-            }
-        }
-        return bean;
-    }
+//    @Value("${db.schema:fraud}")
+//    private String schemaName;
+//
+//    @SneakyThrows
+//    @Override
+//    public Object postProcessAfterInitialization(Object bean, String beanName) throws BeansException {
+//        if (bean instanceof DataSource dataSource) {
+//            try (var conn = dataSource.getConnection();
+//                 var statement = conn.createStatement()) {
+//                log.info("Going to create DB schema '{}' if not exists.", schemaName);
+//                statement.execute("create schema if not exists " + schemaName);
+//            } catch (SQLException e) {
+//                throw new RuntimeException("Failed to create schema '" + schemaName + "'", e);
+//            }
+//        }
+//        return bean;
+//    }
 }

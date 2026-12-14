@@ -17,7 +17,7 @@ import org.hibernate.type.SqlTypes;
 @NoArgsConstructor
 @Builder
 @Entity
-@Table(schema = "fraud")
+@Table
 public class ActivityEntity {
 
     @Id

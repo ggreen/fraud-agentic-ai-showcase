@@ -13,7 +13,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 @Entity
-@Table(name = "activity_entity", schema = "fraud")
+@Table(name = "activity_entity")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
