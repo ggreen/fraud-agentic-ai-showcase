@@ -62,10 +62,10 @@ Start Data Flow
 Deploy applications using output from the script
 
 ```shell
-processor.alert-ai-agent=maven://io.cloudnativedata:alert-ai-agent-processor:0.0.3
-sink.vector-sink==maven://io.cloudnativedata:vector-sink:0.0.3
-sink.alert-sink=maven://io.cloudnativedata:alert-sink:0.0.3
-sink.activity-sink=maven://io.cloudnativedata:activity-sink:0.0.3
+processor.alert-ai-agent=maven://io.cloudnativedata:alert-ai-agent-processor:0.0.4
+sink.vector-sink==maven://io.cloudnativedata:vector-sink:0.0.4
+sink.alert-sink=maven://io.cloudnativedata:alert-sink:0.0.4
+sink.activity-sink=maven://io.cloudnativedata:activity-sink:0.0.4
 ```
 
 Create activities

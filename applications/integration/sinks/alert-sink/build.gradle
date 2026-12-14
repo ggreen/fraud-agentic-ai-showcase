@@ -129,8 +129,8 @@ java {
 }
 
 // Keep Spring Boot's defaults locally (build/libs/<name>-<version>.jar is the runnable jar, "-plain" is the library).
-// For Maven Central publish the plain library jar WITHOUT the "-plain" classifier.
-tasks.withType(GenerateModuleMetadata).configureEach { enabled = false } // metadata would reference the -plain file name
+// For Maven Central publish the runnable bootJar (no classifier).
+tasks.withType(GenerateModuleMetadata).configureEach { enabled = false }
 
 javadoc {
     if (JavaVersion.current().isJava9Compatible()) {
@@ -141,17 +141,11 @@ javadoc {
 publishing {
     publications {
         mavenJava(MavenPublication) {
-            from components.java
-            artifacts.matching { it.classifier == 'plain' }.all { it.classifier = null }
+            // Publish the executable Spring Boot jar (has Main-Class) instead of the plain library jar
+            artifact tasks.named('bootJar')
+            artifact tasks.named('sourcesJar')
+            artifact tasks.named('javadocJar')
             artifactId = 'alert-sink'
-            versionMapping {
-                usage('java-api') {
-                    fromResolutionOf('runtimeClasspath')
-                }
-                usage('java-runtime') {
-                    fromResolutionResult()
-                }
-            }
             pom {
                 name = 'alert-sink'
                 description = 'alert-sink'
