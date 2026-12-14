@@ -13,6 +13,7 @@ import org.springframework.data.gemfire.config.annotation.EnableSecurity;
 
 @Configuration
 @ClientCacheApplication(subscriptionEnabled = true, readyForEvents = true)
+@EnableSecurity
 @Slf4j
 public class GemFireConfig {
 
