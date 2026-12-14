@@ -6,7 +6,7 @@ spring:
 #
   config:
 #    import: "optional:configserver:http://localhost:8888"/
-    import: "configserver:http://localhost:8888/"
+    import: "optional:configserver:http://localhost:8888/"
   http:
     client:
       read-timeout: 60s

@@ -22,6 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
 import redis.clients.jedis.DefaultJedisClientConfig;
 import redis.clients.jedis.RedisClient;
 
@@ -135,7 +136,7 @@ public class AiClientConfig {
 
 
     @Bean
-    AiAnswerService answerService(ChatClient chatClient, List<Advisor> advisors, AlertRepository alertRepository) {
+    AiAnswerService answerService(ChatClient chatClient, List<Advisor> advisors, AlertRepository alertRepository, Environment environment) {
         return prompt -> {
 
             return chatClient

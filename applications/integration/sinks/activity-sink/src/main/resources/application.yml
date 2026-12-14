@@ -5,10 +5,6 @@ spring:
     name: activity-sink
   config:
     import: "optional:configserver:http://localhost:8888"
-#
-  rabbitmq:
-    username: ${TANZU_RABBITMQ_USER}
-    password: ${TANZU_RABBITMQ_PASSWORD}
   liquibase:
     default-schema: fraud
     liquibase-schema: fraud

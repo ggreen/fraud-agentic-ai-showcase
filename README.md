@@ -71,13 +71,6 @@ Create activities
 activities-stream=http --path-pattern=activities --port=8555 | activity-sink --spring.profiles.active=greenplum 
 ```
 
-```properties
-app.http.spring.rabbitmq.username=vmware
-app.http.spring.rabbitmq.password=tanzu
-app.activity-sink.spring.rabbitmq.username=vmware
-app.activity-sink.spring.rabbitmq.password=tanzu
-```
-
 **Create Fraud stream**
 ```shell
 fraud-post-settlement-stream=:activities-stream.http > alert-ai-agent --spring.ai.model.chat=openai --spring.profiles.active="cf,llmModel"  | alert-sink
@@ -85,17 +78,8 @@ fraud-post-settlement-stream=:activities-stream.http > alert-ai-agent --spring.a
 
 
 
-
-```properties
-app.alert-sink.spring.rabbitmq.username=vmware
-app.alert-sink.spring.rabbitmq.password=tanzu
-app.alert-ai-agent.spring.rabbitmq.username=vmware
-app.alert-ai-agent.spring.rabbitmq.password=tanzu
-```
-
-
-
 **Create Fraud stream SystemOne Model**
+
 ```shell
 fraud-post-settlement-systemone-stream=:activities-stream.http > alert-ai-agent --spring.ai.model.chat=ollama --spring.profiles.active="ollama,decisionModel" --alerts.inference.batch=4 | alert-sink
 ```
@@ -140,12 +124,6 @@ vector-stream=http --port=7888| vector-sink  --spring.profiles.active=cf
 ```
 
 
-```properties
-app.http.spring.rabbitmq.username=vmware
-app.http.spring.rabbitmq.password=tanzu
-app.vector-sink.spring.rabbitmq.username=vmware
-app.vector-sink.spring.rabbitmq.password=tanzu
-```
 
 
 ## Demo Testing
