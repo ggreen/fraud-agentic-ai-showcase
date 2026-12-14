@@ -116,13 +116,13 @@ app.alert-ai-agent.spring.rabbitmq.password=tanzu
 Start MCP
 
 ```shell
-java -jar applications/mcp/fraud-analytics/build/libs/fraud-analytics-0.0.1-SNAPSHOT.jar --spring.profiles.active="cf,greenplum"
+java -jar applications/mcp/fraud-analytics/build/libs/fraud-analytics-0.0.1.jar --spring.profiles.active="cf,greenplum"
 ```
 
 Start Fraud App
 
 ```shell
-java -jar applications/fraud-app/build/libs/fraud-app-0.0.1-SNAPSHOT.jar --spring.profiles.active=cf --spring.data.gemfire.pool.locators="localhost[10334]" --spring.ai.vectorstore.gemfire.host=localhost --spring.ai.vectorstore.gemfire.port=7080  --spring.ai.vectorstore.gemfire.initialize-schema=true
+java -jar applications/fraud-app/build/libs/fraud-app-0.0.1.jar --spring.profiles.active=cf --spring.data.gemfire.pool.locators="localhost[10334]" --spring.ai.vectorstore.gemfire.host=localhost --spring.ai.vectorstore.gemfire.port=7080  --spring.ai.vectorstore.gemfire.initialize-schema=true
 ```
 
 
@@ -231,10 +231,7 @@ fraud-post-settlement-llm-stream=http --path-pattern=activities --port=8555 | al
 ```shell
 ./gradlew :applications:integration:processors:alert-ai-agent-processor:clean \
           :applications:integration:processors:alert-ai-agent-processor:centralBundle
-```
-
-
-```shell
+          
 ./gradlew :applications:integration:sinks:activity-sink:clean :applications:integration:sinks:activity-sink:centralBundle
 
 ./gradlew :applications:integration:sinks:alert-sink:clean :applications:integration:sinks:alert-sink:centralBundle

@@ -8,7 +8,7 @@ plugins {
 
 group = 'io.cloudnativedata'
 
-version = '0.0.1'
+version = '0.0.2'
 
 java {
     toolchain {
@@ -108,9 +108,9 @@ java {
     withSourcesJar()
 }
 
-// Publish the plain library jar as the main artifact (no "-plain" classifier); the runnable jar gets "-boot"
-tasks.named('jar') { archiveClassifier = '' }
-tasks.named('bootJar') { archiveClassifier = 'boot' }
+// Keep Spring Boot's defaults locally (build/libs/<name>-<version>.jar is the runnable jar, "-plain" is the library).
+// For Maven Central publish the plain library jar WITHOUT the "-plain" classifier.
+tasks.withType(GenerateModuleMetadata).configureEach { enabled = false } // metadata would reference the -plain file name
 
 javadoc {
     if (JavaVersion.current().isJava9Compatible()) {
@@ -122,6 +122,7 @@ publishing {
     publications {
         mavenJava(MavenPublication) {
             from components.java
+            artifacts.matching { it.classifier == 'plain' }.all { it.classifier = null }
             artifactId = 'activity-sink'
             versionMapping {
                 usage('java-api') {
