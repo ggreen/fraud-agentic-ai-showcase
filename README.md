@@ -74,6 +74,11 @@ Create activities
 activities-stream=http --path-pattern=activities --port=8555 | activity-sink --spring.profiles.active=greenplum 
 ```
 
+```properties
+app.http.spring.rabbitmq.username=vmware
+app.http.spring.rabbitmq.password=tanzu
+```
+
 **Create Fraud stream**
 ```shell
 fraud-post-settlement-stream=:activities-stream.http > alert-ai-agent --spring.ai.model.chat=openai --spring.profiles.active="cf,llmModel"  | alert-sink
@@ -86,17 +91,6 @@ fraud-post-settlement-stream=:activities-stream.http > alert-ai-agent --spring.a
 ```shell
 fraud-post-settlement-systemone-stream=:activities-stream.http > alert-ai-agent --spring.ai.model.chat=ollama --spring.profiles.active="ollama,decisionModel" --alerts.inference.batch=4 | alert-sink
 ```
-
-
-
-
-```properties
-app.alert-sink.spring.rabbitmq.username=vmware
-app.alert-sink.spring.rabbitmq.password=tanzu
-app.alert-ai-agent.spring.rabbitmq.username=vmware
-app.alert-ai-agent.spring.rabbitmq.password=tanzu
-```
-
 
 
 
