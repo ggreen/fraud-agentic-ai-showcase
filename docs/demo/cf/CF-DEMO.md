@@ -44,6 +44,11 @@ deployer.alert-ai-agent.cloudfoundry.services=ai-models
 deployer.alert-sink.cloudfoundry.services=postgres
 deployer.alert-ai-agent.cloudfoundry.env.JBP_CONFIG_OPEN_JDK_JRE="{ jre: { version: 21.+}}"
 deployer.alert-sink.cloudfoundry.env.JBP_CONFIG_OPEN_JDK_JRE="{ jre: { version: 21.+}}"
+app.alert-ai-agent.spring.ai.model.chat=openai
+app.alert-ai-agent.spring.ai.openai.chat.model=openai/gpt-oss-120b
+app.alert-ai-agent.spring.ai.model.embedding=openai
+app.alert-ai-agent.spring.ai.openai.embedding.model=nomic-ai/nomic-embed-text-v2-moe
+app.alert-ai-agent.logging.level.org.springframework.ai=DEBUG
 ```
 
 
@@ -52,8 +57,6 @@ deployer.alert-sink.cloudfoundry.env.JBP_CONFIG_OPEN_JDK_JRE="{ jre: { version: 
 ```shell
 fraud-post-settlement-systemone-stream=:activities-stream.http > alert-ai-agent --spring.ai.model.chat=ollama --spring.profiles.active="ollama,decisionModel" --alerts.inference.batch=4 | alert-sink
 ```
-
-
 
 Start MCP
 

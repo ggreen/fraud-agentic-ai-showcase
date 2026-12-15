@@ -7,6 +7,7 @@ import org.apache.geode.cache.DataPolicy;
 import org.apache.geode.cache.client.ClientCache;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
 import org.springframework.data.gemfire.client.ClientRegionFactoryBean;
 import org.springframework.data.gemfire.config.annotation.ClientCacheApplication;
 import org.springframework.data.gemfire.config.annotation.EnableSecurity;
@@ -16,6 +17,9 @@ import org.springframework.data.gemfire.config.annotation.EnableSecurity;
 @EnableSecurity
 @Slf4j
 public class GemFireConfig {
+    public GemFireConfig(Environment environment) {
+        log.info("GemFireConfig");
+    }
 
     @Bean("Alert")
     ClientRegionFactoryBean<String, Alert> alert(ClientCache cache) {
