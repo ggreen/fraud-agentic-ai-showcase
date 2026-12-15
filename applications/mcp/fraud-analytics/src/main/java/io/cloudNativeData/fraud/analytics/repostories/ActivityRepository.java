@@ -12,6 +12,6 @@ public interface ActivityRepository extends JpaRepository<ActivityEntity, String
     /**
      * Selects and returns all converted Activity payload objects directly.
      */
-    @Query(value = "SELECT a.payload FROM fraud.activity_entity a", nativeQuery = true)
+    @Query(value = "SELECT a.payload FROM activity_entity a", nativeQuery = true)
     List<Activity> findAllActivities();
 }
