@@ -2,16 +2,11 @@ package io.cloudNativeData.fraud.controller;
 
 import io.cloudNativeData.fraud.domain.PromptContext;
 import io.cloudNativeData.fraud.services.AiAnswerService;
-import io.cloudNativeData.fraud.services.SimilaritiesService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import nyla.solutions.core.patterns.integration.Publisher;
-import org.springframework.ai.document.Document;
 import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 
 /**
@@ -25,7 +20,7 @@ import java.util.List;
 public class VectorSearchController {
 
     private final Publisher<PromptContext> publisher;
-    private final SimilaritiesService similaritiesService;
+//    private final SimilaritiesService similaritiesService;
     private final AiAnswerService aiAnswerService;
 
     @PostMapping
@@ -57,8 +52,8 @@ public class VectorSearchController {
     }
 
 
-    @PostMapping("similarities")
-    public List<Document> findSimilarities(@RequestBody String question) {
-        return similaritiesService.findSimilarities(question);
-    }
+//    @PostMapping("similarities")
+//    public List<Document> findSimilarities(@RequestBody String question) {
+//        return similaritiesService.findSimilarities(question);
+//    }
 }

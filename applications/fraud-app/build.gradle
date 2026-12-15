@@ -38,13 +38,13 @@ dependencies {
 
 	//Ai
 	implementation 'org.springframework.ai:spring-ai-starter-model-ollama'
-	implementation 'org.springframework.ai:spring-ai-vector-store-advisor'
+//	implementation 'org.springframework.ai:spring-ai-vector-store-advisor'
 	implementation 'org.springframework.ai:spring-ai-starter-model-openai'
 	implementation 'org.springframework.ai:spring-ai-starter-model-chat-memory-repository-jdbc'
 	implementation "org.springframework.ai:spring-ai-starter-model-chat-memory-repository-redis"
 
 	//GemFire
-	implementation 'org.springframework.ai:spring-ai-starter-vector-store-gemfire'
+//	implementation 'org.springframework.ai:spring-ai-starter-vector-store-gemfire'
 	implementation "com.vmware.gemfire:spring-boot-4.1-gemfire-10.2:$springBootForGemFireVersion"
 	implementation "com.vmware.gemfire:gemfire-core:$vmwareGemFireVersion"
 	implementation "com.vmware.gemfire:gemfire-cq:$vmwareGemFireVersion"
